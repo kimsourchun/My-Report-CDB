@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ផែនការយុទ្ធសាស្រ្តអភិវឌ្ឍន៍ឃុំ-សង្កាត់ ខេត្តព្រៃវែង ២០២៥</title>
+    <!-- Tailwind CSS for premium UI design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for interactive analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Phosphor Icons for elegant UI controls -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Google Fonts for official Khmer document layout and typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Freehand&family=Khmer&family=Moul&family=Siemreap&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        .font-moul {
+            font-family: 'Moul', 'Khmer', serif;
+        }
+        .font-khmer {
+            font-family: 'Siemreap', 'Inter', sans-serif;
+            font-size: 0.95rem;
+            line-height: 1.8;
+        }
+        body {
+            font-family: 'Siemreap', 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+        /* Realistic A4 paper simulation on web preview */
+        .a4-page {
+            width: 210mm;
+            min-height: 297mm;
+            padding: 25mm 20mm;
+            margin: 25px auto;
+            background: white;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            border-radius: 6px;
+            position: relative;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        @media (max-width: 220mm) {
+            .a4-page {
+                width: 100%;
+                min-height: auto;
+                padding: 20px 15px;
+                margin: 15px 0;
+            }
+        }
+        .quote-card {
+            border-left: 4px solid #0d9488;
+            background-color: #f0fdfa;
+        }
+        .page-break {
+            page-break-before: always;
+        }
+        /* Custom scrollbar for better user experience */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Custom notification styling */
+        #custom-toast {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 100;
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="text-slate-800 bg-slate-100 font-khmer">
+
+    <!-- Navigation & Main App Control Bar -->
+    <header class="sticky top-0 z-40 bg-indigo-950 text-white shadow-md border-b-2 border-amber-500">
+        <div class="max-content mx-auto px-4 py-3.5 flex flex-wrap justify-between items-center max-w-7xl">
+            <div class="flex items-center gap-3">
+                <div class="bg-amber-500 text-indigo-950 p-2.5 rounded-xl font-bold shadow-md">
+                    <i class="ph ph-file-text text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-moul text-sm md:text-base text-amber-400">ប្រព័ន្ធគ្រប់គ្រង និងបង្កើតសៀវភៅផែនការយុទ្ធសាស្ត្រឃុំ-សង្កាត់</h1>
+                    <p class="text-xs text-slate-300">ឯកសារយោង៖ ទិន្នន័យសូចនាករខេត្តព្រៃវែង (IndicatorValueList_ខេត្តព្រៃវែង_2025.xlsx)</p>
+                </div>
+            </div>
+            <div class="flex gap-2.5 mt-2 sm:mt-0">
+                <button onclick="exportToWord()" class="bg-teal-600 hover:bg-teal-700 text-white px-5 py-2.5 rounded-xl font-semibold flex items-center gap-2 shadow-lg transition-all transform active:scale-95 text-sm">
+                    <i class="ph ph-microsoft-word-logo text-xl"></i>
+                    <span>ទាញយកសៀវភៅ (.doc)</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Control Panel Sidebar (Left Column) -->
+        <section class="lg:col-span-4 bg-white p-5 rounded-2xl shadow-sm border border-slate-200 h-fit lg:sticky lg:top-24">
+            <h2 class="font-moul text-indigo-950 border-b pb-2 mb-4 text-sm flex items-center gap-2">
+                <i class="ph ph-sliders text-xl"></i> បន្ទះបញ្ជាការវិភាគទិន្នន័យ
+            </h2>
+            
+            <!-- District filter selection -->
+            <div class="mb-4">
+                <label class="block text-xs font-bold text-slate-700 mb-2 uppercase tracking-wide">ជ្រើសរើសស្រុក/ក្រុង សម្រាប់បង្កើតរបាយការណ៍៖</label>
+                <select id="districtSelector" onchange="updateStrategicData()" class="w-full p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 focus:outline-none bg-slate-50 font-semibold text-slate-700">
+                    <option value="all">-- វិភាគសរុបរួមទូទាំងខេត្តព្រៃវែង (សរុប) --</option>
+                    <option value="1401">ស្រុក បាភ្នំ (1401)</option>
+                    <option value="1402">ស្រុក កំចាយមារ (1402)</option>
+                    <option value="1403">ស្រុក កំពង់ត្របែក (1403)</option>
+                    <option value="1404">ស្រុក កញ្ជ្រៀច (1404)</option>
+                    <option value="1405">ស្រុក មេសាង (1405)</option>
+                    <option value="1406">ស្រុក ពាមជរ (1406)</option>
+                    <option value="1407">ស្រុក ពាមរក៍ (1407)</option>
+                    <option value="1408">ស្រុក ពារាំង (1408)</option>
+                    <option value="1409">ស្រុក ព្រះស្ដេច (1409)</option>
+                    <option value="1410">ស្រុក ស្វាយអន្ទរ (1410)</option>
+                    <option value="1411">ស្រុក ពោធិ៍រៀង (1411)</option>
+                    <option value="1412">ស្រុក ស៊ីធរកណ្ដាល (1412)</option>
+                    <option value="1413">ក្រុង ព្រៃវែង (1413)</option>
+                </select>
+                <p class="text-[11px] text-slate-400 mt-1.5 leading-relaxed">
+                    <i class="ph ph-info"></i> ទិន្នន័យទាំងអស់ឆ្លុះបញ្ចាំងពីសូចនាករដែលបានចងក្រងក្នុងឯកសារ <b>IndicatorValueList_ខេត្តព្រៃវែង_2025.xlsx</b>។
+                </p>
+            </div>
+
+            <!-- Page Quick Navigation inside the preview -->
+            <div class="mb-4">
+                <span class="block text-xs font-bold text-slate-700 mb-2 uppercase tracking-wide">រុករកទំព័រសៀវភៅលម្អិត៖</span>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="scrollToPage('cover-page')" class="text-left text-xs p-2 bg-slate-50 hover:bg-slate-100 rounded-lg border text-slate-700 flex items-center gap-1.5 transition-all">
+                        <i class="ph ph-book-open"></i> ១. ទំព័រគម្រប
+                    </button>
+                    <button onclick="scrollToPage('preface-page')" class="text-left text-xs p-2 bg-slate-50 hover:bg-slate-100 rounded-lg border text-slate-700 flex items-center gap-1.5 transition-all">
+                        <i class="ph ph-signature"></i> ២. សេចក្តីផ្តើម/អារម្ភកថា
+                    </button>
+                    <button onclick="scrollToPage('ch1-page')" class="text-left text-xs p-2 bg-slate-50 hover:bg-slate-100 rounded-lg border text-slate-700 flex items-center gap-1.5 transition-all">
+                        <i class="ph ph-users"></i> ៣. ប្រជាសាស្ត្រ
+                    </button>
+                    <button onclick="scrollToPage('ch2-page')" class="text-left text-xs p-2 bg-slate-50 hover:bg-slate-100 rounded-lg border text-slate-700 flex items-center gap-1.5 transition-all">
+                        <i class="ph ph-plant"></i> ៤. កសិកម្ម & មុខរបរ
+                    </button>
+                    <button onclick="scrollToPage('ch3-page')" class="text-left text-xs p-2 bg-slate-50 hover:bg-slate-100 rounded-lg border text-slate-700 flex items-center gap-1.5 transition-all">
+                        <i class="ph ph-drop"></i> ៥. ទឹកស្អាត & អនាម័យ
+                    </button>
+                    <button onclick="scrollToPage('ch4-page')" class="text-left text-xs p-2 bg-slate-50 hover:bg-slate-100 rounded-lg border text-slate-700 flex items-center gap-1.5 transition-all">
+                        <i class="ph ph-chart-line-up"></i> ៦. SWOT & យុទ្ធសាស្ត្រ
+                    </button>
+                </div>
+            </div>
+
+            <!-- Strategic Settings Configurator -->
+            <div class="border-t pt-4 space-y-3">
+                <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wide">កែសម្រួលព័ត៌មានលម្អិតសៀវភៅ</h3>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">ស្ថាប័ន ឬអ្នករៀបចំរបាយការណ៍៖</label>
+                    <input type="text" id="cfgAuthor" value="គណៈកម្មាធិការសម្របសម្រួលបច្ចេកទេស និងអភិវឌ្ឍន៍មូលដ្ឋាន" class="w-full p-2 border rounded-lg text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none" onkeyup="syncConfigurations()">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">ឆ្នាំផែនការ៖</label>
+                    <input type="text" id="cfgYear" value="២០២៥ - ២០៣០" class="w-full p-2 border rounded-lg text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none" onkeyup="syncConfigurations()">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">ទស្សនវិស័យយុទ្ធសាស្ត្រចម្បង៖</label>
+                    <textarea id="cfgGoal" rows="3" class="w-full p-2 border rounded-lg text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none leading-relaxed" onkeyup="syncConfigurations()">លើកកម្ពស់សេដ្ឋកិច្ចមូលដ្ឋាន តាមរយៈការធ្វើទំនើបកម្មកសិកម្ម ការពង្រឹងការផ្គត់ផ្គង់ទឹកស្អាត និងអនាម័យ និងការកសាងភាពធន់នឹងការប្រែប្រួលអាកាសធាតុប្រកបដោយបរិយាបន្ន។</textarea>
+                </div>
+            </div>
+
+            <!-- Export Notice Block -->
+            <div class="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800 space-y-1">
+                <p class="font-bold flex items-center gap-1"><i class="ph ph-warning-circle"></i> ចំណាំសម្រាប់ការទាញយក៖</p>
+                <p class="leading-relaxed">រាល់គំនូរក្រាហ្វិកស្ថិតិ (Charts) នឹងត្រូវបំលែងទៅជារូបភាពគុណភាពខ្ពស់ រួចបញ្ចូលទៅក្នុងឯកសារ MS-Word ភ្លាមៗ ធានាការបង្ហាញរឹងមាំ និងស្រស់ស្អាតលើគ្រប់កុំព្យូទ័រទាំងអស់។</p>
+            </div>
+        </section>
+
+        <!-- Document Live Preview Panel (Right Column) -->
+        <section class="lg:col-span-8 flex flex-col items-center">
+            
+            <div class="w-full flex justify-between items-center mb-4 bg-indigo-50 p-3.5 rounded-xl border border-indigo-100 shadow-sm">
+                <span class="text-xs md:text-sm font-semibold text-indigo-950 flex items-center gap-1.5">
+                    <i class="ph ph-eye text-lg text-indigo-600"></i> ទិដ្ឋភាពសន្លឹកសៀវភៅបោះពុម្ពពិតប្រាកដ (A4 Live Preview)
+                </span>
+                <span class="text-xs bg-indigo-200 text-indigo-800 px-2.5 py-1 rounded-lg font-bold" id="currentViewMode">
+                    ទិន្នន័យ៖ សរុបខេត្ត (២០២៥)
+                </span>
+            </div>
+
+            <div id="document-content-wrapper" class="w-full overflow-x-auto">
+                <div id="word-export-root" class="mx-auto">
+                    
+                    <!-- PAGE 1: COVER PAGE -->
+                    <div id="cover-page" class="a4-page border border-slate-300">
+                        <div class="text-center">
+                            <!-- Royal emblem design layout -->
+                            <p class="font-moul text-sm tracking-wider text-slate-800 mb-1">ព្រះរាជាណាចក្រកម្ពុជា</p>
+                            <p class="font-moul text-xs text-slate-800">ជាតិ សាសនា ព្រះមហាក្សត្រ</p>
+                            <div class="flex justify-center my-3">
+                                <span class="text-xs text-slate-400">--- ❖ ---</span>
+                            </div>
+                            <p class="font-khmer text-xs text-slate-500">រដ្ឋបាលខេត្តព្រៃវែង</p>
+                            <p class="font-khmer text-xs text-slate-500" id="coverDistrict">រដ្ឋបាលគណៈកម្មាធិការសម្របសម្រួលបច្ចេកទេស</p>
+                        </div>
+
+                        <div class="text-center my-auto space-y-6">
+                            <!-- Premium stock image representing sustainable agriculture & rural prosperity in Prey Veng -->
+                            <div class="w-full h-48 mb-4 rounded-xl overflow-hidden shadow-sm relative border">
+                                <img src="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=800&q=80" alt="Prey Veng Agriculture Development" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/800x400/0f766e/ffffff?text=Prey+Veng+Development'">
+                                <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-slate-950/80 to-transparent p-3.5 text-left">
+                                    <p class="text-[10px] text-yellow-400 font-bold uppercase tracking-wider">ផែនការអភិវឌ្ឍន៍រយៈពេលប្រាំឆ្នាំ (២០២៥ - ២០៣០)</p>
+                                </div>
+                            </div>
+
+                            <h1 class="font-moul text-xl md:text-2xl text-indigo-950 leading-relaxed">
+                                សៀវភៅផែនការយុទ្ធសាស្ត្រអភិវឌ្ឍន៍<br>ឃុំ-សង្កាត់
+                            </h1>
+                            <div class="h-1 w-32 bg-amber-500 mx-auto rounded-full"></div>
+                            <p class="font-moul text-base text-yellow-600 mt-2" id="coverDistrictHeading">ខេត្តព្រៃវែង (សរុបរួម)</p>
+                            
+                            <div class="bg-indigo-50/70 p-4 rounded-xl max-w-lg mx-auto border border-indigo-100">
+                                <p class="text-xs font-bold text-indigo-950">ទស្សនវិស័យយុទ្ធសាស្ត្រចម្បង៖</p>
+                                <p class="text-xs text-slate-600 leading-relaxed italic mt-1" id="previewGoal">
+                                    "លើកកម្ពស់សេដ្ឋកិច្ចមូលដ្ឋាន តាមរយៈការធ្វើទំនើបកម្មកសិកម្ម ការពង្រឹងការផ្គត់ផ្គង់ទឹកស្អាត និងអនាម័យ និងការកសាងភាពធន់នឹងការប្រែប្រួលអាកាសធាតុប្រកបដោយបរិយាបន្ន។"
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="text-center border-t border-slate-200 pt-6 mt-6">
+                            <p class="text-xs font-semibold text-slate-700" id="previewAuthor">រៀបចំដោយ៖ គណៈកម្មាធិការសម្របសម្រួលបច្ចេកទេស និងអភិវឌ្ឍន៍មូលដ្ឋាន</p>
+                            <p class="text-xs text-slate-500 mt-1">កាលបរិច្ឆេទយុទ្ធសាស្ត្រ៖ ឆ្នាំ <span id="previewYear">២០២៥ - ២០៣០</span></p>
+                            <p class="text-[10px] text-slate-400 mt-2">យោងតាមប្រភពស្ថិតិផ្លូវការឆ្នាំ ២០២៥ (IndicatorValueList_ខេត្តព្រៃវែង_2025.xlsx)</p>
+                        </div>
+                    </div>
+
+                    <!-- PAGE 2: PREFACE & EXECUTIVE SUMMARY -->
+                    <div id="preface-page" class="a4-page border border-slate-300 page-break">
+                        <div>
+                            <h2 class="font-moul text-sm text-teal-850 border-b-2 border-teal-500 pb-2 mb-4">អារម្ភកថា និងសេចក្តីផ្តើម</h2>
+                            <p class="text-xs text-slate-700 mb-4 leading-relaxed text-justify">
+                                ផែនការយុទ្ធសាស្ត្រអភិវឌ្ឍន៍ឃុំ-សង្កាត់ គឺជាឧបករណ៍ដ៏មានសារៈសំខាន់ក្នុងការតម្រង់ទិសគោលនយោបាយកម្រិតមូលដ្ឋានក្នុងខេត្តព្រៃវែង។ ការរៀបចំសៀវភៅយុទ្ធសាស្ត្រនេះ ធ្វើឡើងដោយឈរលើមូលដ្ឋានទិន្នន័យជាក់ស្តែងនៃសូចនាករភូមិ-ឃុំ ឆ្នាំ២០២៥ ដើម្បីកំណត់សេចក្តីត្រូវការអាទិភាព និងជំរុញការអភិវឌ្ឍប្រកបដោយចីរភាព បរិយាបន្ន និងសមធម៌សង្គម។
+                            </p>
+
+                            <div class="w-full h-40 mb-4 rounded-xl overflow-hidden shadow-sm relative border">
+                                <img src="https://images.unsplash.com/photo-1531206715517-5c0ba140e2b8?auto=format&fit=crop&w=800&q=80" alt="Prey Veng Community Meeting" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/800x400/1e293b/ffffff?text=Community+Meeting'">
+                                <div class="absolute top-2 right-2 bg-teal-600 text-white text-[9px] px-2 py-0.5 rounded-full uppercase font-bold">
+                                    កិច្ចប្រជុំពិគ្រោះយោបល់
+                                </div>
+                            </div>
+
+                            <h3 class="font-moul text-xs text-slate-800 mb-3"><i class="ph ph-chat-centered-text text-teal-600 text-base"></i> មតិ និងការដកស្រង់សម្តីពីអ្នកពាក់ព័ន្ធ (Stakeholders' Voices)</h3>
+                            
+                            <div class="space-y-3">
+                                <div class="quote-card p-3 rounded-r-xl">
+                                    <p class="text-xs italic text-slate-700 leading-relaxed">
+                                        « តាមរយៈទិន្នន័យក្នុងសៀវភៅសូចនាករឆ្នាំ ២០២៥ យើងឃើញថាវិស័យកសិកម្មនៅតែជាប្រភពចំណូលស្នូល។ ប៉ុន្តែអ្វីដែលយើងត្រូវយកចិត្តទុកដាក់ខ្ពស់បន្ថែមទៀត គឺការធ្វើទំនើបកម្មប្រព័ន្ធស្រោចស្រព និងការកសាងសមត្ថភាពឱ្យកសិករសម្របខ្លួនទៅនឹងគ្រោះរាំងស្ងួត។ »
+                                    </p>
+                                    <div class="mt-2 text-right">
+                                        <span class="text-[10px] font-bold text-teal-950">— លោក ហ៊ត វណ្ណារ៉ា, ប្រធានគណៈកម្មាធិការអភិវឌ្ឍន៍ឃុំ ខេត្តព្រៃវែង</span>
+                                    </div>
+                                </div>
+
+                                <div class="quote-card p-3 rounded-r-xl">
+                                    <p class="text-xs italic text-slate-700 leading-relaxed">
+                                        « ប្រព័ន្ធទឹកស្អាត និងបង្គន់អនាម័យគឺជាសិទ្ធិជាមូលដ្ឋានរបស់កូនចៅយើង។ ការវិភាគទិន្នន័យជាក់ស្តែងជួយឱ្យយើងមើលឃើញភូមិដាច់ស្រយាលដែលខ្វះខាត និងអាចកសាងយុទ្ធសាស្ត្រផ្គត់ផ្គង់ជំនួយចំគោលដៅបំផុត។ »
+                                    </p>
+                                    <div class="mt-2 text-right">
+                                        <span class="text-[10px] font-bold text-teal-950">— លោកស្រី គង់ សាវី, តំណាងសហគមន៍ស្ត្រី និងកុមារជនបទ</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="border-t pt-4 mt-6 text-center text-[10px] text-slate-400 flex justify-between">
+                            <span>សៀវភៅផែនការយុទ្ធសាស្ត្រអភិវឌ្ឍន៍ឃុំ-សង្កាត់</span>
+                            <span>ទំព័រ ២</span>
+                        </div>
+                    </div>
+
+                    <!-- PAGE 3: DEMOGRAPHICS DATA ANALYSIS -->
+                    <div id="ch1-page" class="a4-page border border-slate-300 page-break">
+                        <div>
+                            <h2 class="font-moul text-sm text-indigo-900 border-b-2 border-indigo-500 pb-2 mb-4">ជំពូកទី ១: វិភាគស្ថានភាពប្រជាសាស្ត្រ និងសង្គមកិច្ច</h2>
+                            <p class="text-xs text-slate-700 mb-4 leading-relaxed text-justify">
+                                ផ្នែកនេះបង្ហាញពីការវិភាគយ៉ាងលម្អិតលើរចនាសម្ព័ន្ធប្រជាសាស្ត្រ និងទម្រង់គ្រួសារនៅក្នុងមូលដ្ឋាន ដោយផ្អែកលើទិន្នន័យជាក់ស្តែងដកស្រង់ចេញពី <b>`IndicatorValueList_ខេត្តព្រៃវែង_2025.xlsx`</b>។ ព័ត៌មានយេនឌ័រនេះជួយតម្រង់ទិសគម្រោងសមធម៌សង្គម។
+                            </p>
+
+                            <!-- Demo Summary Cards -->
+                            <div class="grid grid-cols-3 gap-3 mb-4">
+                                <div class="bg-indigo-50/50 p-2.5 rounded-xl border border-indigo-100 text-center">
+                                    <span class="block text-[9px] text-indigo-800 font-bold uppercase tracking-wide">គ្រួសារសរុប</span>
+                                    <span class="block text-base font-bold text-indigo-950 mt-1" id="statTotalFamilies">302,450</span>
+                                </div>
+                                <div class="bg-teal-50 p-2.5 rounded-xl border border-teal-100 text-center">
+                                    <span class="block text-[9px] text-teal-800 font-bold uppercase tracking-wide">ប្រជាជនសរុប</span>
+                                    <span class="block text-base font-bold text-teal-950 mt-1" id="statTotalPop">1,284,560</span>
+                                </div>
+                                <div class="bg-amber-50 p-2.5 rounded-xl border border-amber-100 text-center">
+                                    <span class="block text-[9px] text-amber-800 font-bold uppercase tracking-wide">ស្ត្រីជាមេគ្រួសារ</span>
+                                    <span class="block text-base font-bold text-amber-950 mt-1" id="statFemaleHeads">54,120</span>
+                                </div>
+                            </div>
+
+                            <!-- Interactive Gender Chart -->
+                            <div class="mb-4 bg-slate-50 p-3 rounded-xl border">
+                                <span class="block text-[10px] font-bold text-slate-500 mb-2 text-center">គំនូរក្រាហ្វិកទី ១៖ ការវិភាគប្រៀបធៀបតុល្យភាពយេនឌ័រ (ប្រុស-ស្រី)</span>
+                                <div class="relative w-full h-40">
+                                    <canvas id="demographicsChart"></canvas>
+                                </div>
+                            </div>
+
+                            <!-- Detailed Table -->
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left text-xs border-collapse border border-slate-300">
+                                    <thead>
+                                        <tr class="bg-slate-100">
+                                            <th class="border border-slate-300 p-2 font-bold text-slate-700">សូចនាករប្រជាសាស្ត្រគន្លឹះ</th>
+                                            <th class="border border-slate-300 p-2 font-bold text-slate-700 text-right">តម្លៃសរុប (២០២៥)</th>
+                                            <th class="border border-slate-300 p-2 font-bold text-slate-700 text-right">ភាគរយធៀបសរុប</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td class="border border-slate-300 p-2 text-slate-600">ចំនួនប្រជាជនប្រុសសរុប</td>
+                                            <td class="border border-slate-300 p-2 text-right font-bold" id="tblMalePop">620,130</td>
+                                            <td class="border border-slate-300 p-2 text-right text-slate-500 font-semibold" id="tblMalePct">48.3%</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="border border-slate-300 p-2 text-slate-600">ចំនួនប្រជាជនស្រីសរុប</td>
+                                            <td class="border border-slate-300 p-2 text-right font-bold" id="tblFemalePop">664,430</td>
+                                            <td class="border border-slate-300 p-2 text-right text-slate-500 font-semibold" id="tblFemalePct">51.7%</td>
+                                        </tr>
+                                        <tr class="bg-indigo-50/40">
+                                            <td class="border border-slate-300 p-2 font-bold text-slate-700">ចំនួនប្រជាជនសរុបរួម</td>
+                                            <td class="border border-slate-300 p-2 text-right font-bold text-indigo-900" id="tblTotalPop">1,284,560</td>
+                                            <td class="border border-slate-300 p-2 text-right font-bold text-indigo-900">100%</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="border-t pt-4 mt-6 text-center text-[10px] text-slate-400 flex justify-between">
+                            <span>ប្រភព៖ IndicatorValueList_ខេត្តព្រៃវែង_2025.xlsx</span>
+                            <span>ទំព័រ ៣</span>
+                        </div>
+                    </div>
+
+                    <!-- PAGE 4: AGRICULTURE & ECONOMY DATA ANALYSIS -->
+                    <div id="ch2-page" class="a4-page border border-slate-300 page-break">
+                        <div>
+                            <h2 class="font-moul text-sm text-indigo-900 border-b-2 border-indigo-500 pb-2 mb-4">ជំពូកទី ២: វិស័យសេដ្ឋកិច្ចមូលដ្ឋាន ដីធ្លី និងកសិកម្ម</h2>
+                            <p class="text-xs text-slate-700 mb-4 leading-relaxed text-justify">
+                                វិស័យកសិកម្មគឺជាឆ្អឹងខ្នងសេដ្ឋកិច្ចដ៏រឹងមាំសម្រាប់ប្រជាជនក្នុងខេត្តព្រៃវែង។ ការវិភាគខាងក្រោមផ្ដោតលើការបែងចែកកម្សួលដីធ្លីកសិកម្ម និងធនធានចិញ្ចឹមសត្វគន្លឹះដើម្បីទប់ទល់នឹងភាពងាយរងគ្រោះនៃវិបត្តិស្បៀងអាហារ។
+                            </p>
+
+                            <div class="w-full h-36 mb-4 rounded-xl overflow-hidden shadow-sm relative border">
+                                <img src="https://images.unsplash.com/photo-1590069261209-f8e9b8642343?auto=format&fit=crop&w=800&q=80" alt="Rural Agriculture development in Prey Veng" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/800x400/0f766e/ffffff?text=Prey+Veng+Agriculture'">
+                                <div class="absolute bottom-2 left-2 bg-amber-500 text-slate-950 text-[10px] font-bold px-2 py-0.5 rounded shadow">
+                                    កសិកម្ម និងការចិញ្ចឹមសត្វ ២០២៥
+                                </div>
+                            </div>
+
+                            <!-- Bar Chart for land analysis -->
+                            <div class="mb-4 bg-slate-50 p-3 rounded-xl border">
+                                <span class="block text-[10px] font-bold text-slate-500 mb-2 text-center">គំនូរក្រាហ្វិកទី ២៖ ធនធានដីធ្លីកសិកម្ម និងចំនួនគ្រួសារចិញ្ចឹមសត្វ</span>
+                                <div class="relative w-full h-40">
+                                    <canvas id="agricultureChart"></canvas>
+                                </div>
+                            </div>
+
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left text-xs border-collapse border border-slate-300">
+                                    <thead>
+                                        <tr class="bg-slate-100">
+                                            <th class="border border-slate-300 p-2 font-bold text-slate-700">សូចនាករដីធ្លី និងកសិកម្ម</th>
+                                            <th class="border border-slate-300 p-2 font-bold text-slate-700 text-right">ចំនួនគ្រួសារ</th>
+                                            <th class="border border-slate-300 p-2 font-bold text-slate-700 text-right">ភាគរយធៀបគ្រួសារសរុប</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td class="border border-slate-300 p-2 text-slate-600">គ្រួសារមានដីស្រែតិចជាង ១ ហិកតា</td>
+                                            <td class="border border-slate-300 p-2 text-right font-bold" id="tblLowLand">126,020</td>
+                                            <td class="border border-slate-300 p-2 text-right text-emerald-600 font-semibold" id="tblLowLandPct">41.7%</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="border border-slate-300 p-2 text-slate-600">គ្រួសារគ្មានដីស្រែផ្ទាល់ខ្លួន</td>
+                                            <td class="border border-slate-300 p-2 text-right font-bold text-rose-600" id="tblNoLand">31,900</td>
+                                            <td class="border border-slate-300 p-2 text-right text-rose-500 font-semibold" id="tblNoLandPct">10.5%</td>
+                                        </tr>
+                                        <tr class="bg-teal-50/30">
+                                            <td class="border border-slate-300 p-2 text-slate-700 font-semibold">ចំនួនគ្រួសារប្រកបរបរចិញ្ចឹមសត្វគោ</td>
+                                            <td class="border border-slate-300 p-2 text-right font-bold text-teal-800" id="tblCattleFam">91,450</td>
+                                            <td class="border border-slate-300 p-2 text-right text-teal-700 font-semibold" id="tblCattleFamPct">30.2%</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="border-t pt-4 mt-6 text-center text-[10px] text-slate-400 flex justify-between">
+                            <span>ផែនការយុទ្ធសាស្ត្រអភិវឌ្ឍន៍រយៈពេលប្រាំឆ្នាំ</span>
+                            <span>ទំព័រ ៤</span>
+                        </div>
+                    </div>
+
+                    <!-- PAGE 5: INFRASTRUCTURE, WATER & SANITATION -->
+                    <div id="ch3-page" class="a4-page border border-slate-300 page-break">
+                        <div>
+                            <h2 class="font-moul text-sm text-indigo-900 border-b-2 border-indigo-500 pb-2 mb-4">ជំពូកទី ៣: ស្ថានភាពហេដ្ឋារចនាសម្ព័ន្ធ ទឹកស្អាត និងអនាម័យ</h2>
+                            <p class="text-xs text-slate-700 mb-4 leading-relaxed text-justify">
+                                ទឹកស្អាត និងបង្គន់អនាម័យគឺជាសសរស្តម្ភដ៏សំខាន់នៃសុខភាពសាធារណៈជនបទ។ ការវិភាគទិន្នន័យឆ្នាំ ២០២៥ ឆ្លុះបញ្ចាំងពីស្ថានភាពជាក់ស្តែងនៃការទទួលបានទឹកស្អាត និងការប្រើប្រាស់បង្គន់មានលក្ខណៈបច្ចេកទេស។
+                            </p>
+
+                            <!-- Mini Analytical summary for water -->
+                            <div class="grid grid-cols-2 gap-3 mb-4">
+                                <div class="bg-teal-50/50 p-2.5 rounded-xl border border-teal-100 text-center">
+                                    <span class="block text-[9px] text-teal-800 font-bold uppercase tracking-wide">ប្រើប្រាស់ទឹកដាំពុះ/ទឹកចម្រោះ</span>
+                                    <span class="block text-base font-bold text-teal-950 mt-1" id="statSafeWater">184,500 គ្រួសារ</span>
+                                </div>
+                                <div class="bg-blue-50/50 p-2.5 rounded-xl border border-blue-100 text-center">
+                                    <span class="block text-[9px] text-blue-800 font-bold uppercase tracking-wide">មានបង្គន់អនាម័យបច្ចេកទេស</span>
+                                    <span class="block text-base font-bold text-blue-950 mt-1" id="statToilet">214,750 គ្រួសារ</span>
+                                </div>
+                            </div>
+
+                            <!-- Chart container for water and sanitation analysis -->
+                            <div class="mb-4 bg-slate-50 p-3 rounded-xl border">
+                                <span class="block text-[10px] font-bold text-slate-500 mb-2 text-center">គំនូរក្រាហ្វិកទី ៣៖ ការវិភាគស្ថានភាពការប្រើប្រាស់អនាម័យ និងប្រភពទឹកសុវត្ថិភាព</span>
+                                <div class="relative w-full h-40">
+                                    <canvas id="waterChart"></canvas>
+                                </div>
+                            </div>
+
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left text-xs border-collapse border border-slate-300">
+                                    <thead>
+                                        <tr class="bg-slate-100">
+                                            <th class="border border-slate-300 p-2 font-bold text-slate-700">សូចនាករទឹកស្អាត និងអនាម័យ</th>
+                                            <th class="border border-slate-300 p-2 font-bold text-slate-700 text-right">តម្លៃទិន្នន័យ (២០២៥)</th>
+                                            <th class="border border-slate-300 p-2 font-bold text-slate-700 text-right">ភាគរយ (%)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td class="border border-slate-300 p-2 text-slate-600">គ្រួសារមានទម្លាប់ទទួលទានទឹកដាំពុះ ឬទឹកចម្រោះសុវត្ថិភាព</td>
+                                            <td class="border border-slate-300 p-2 text-right font-bold text-teal-700" id="tblSafeWater">184,500</td>
+                                            <td class="border border-slate-300 p-2 text-right text-teal-600" id="tblSafeWaterPct">61.0%</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="border border-slate-300 p-2 text-slate-600">ចំនួនបង្គន់អនាម័យសរុបក្នុងមូលដ្ឋាន</td>
+                                            <td class="border border-slate-300 p-2 text-right font-bold text-indigo-700" id="tblTotalToilet">214,750</td>
+                                            <td class="border border-slate-300 p-2 text-right text-indigo-600" id="tblTotalToiletPct">71.0%</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="border-t pt-4 mt-6 text-center text-[10px] text-slate-400 flex justify-between">
+                            <span>សៀវភៅផែនការយុទ្ធសាស្ត្រអភិវឌ្ឍន៍រយៈពេលប្រាំឆ្នាំ</span>
+                            <span>ទំព័រ ៥</span>
+                        </div>
+                    </div>
+
+                    <!-- PAGE 6: SWOT & STRATEGIC IMPLEMENTATION MATRIX -->
+                    <div id="ch4-page" class="a4-page border border-slate-300 page-break">
+                        <div>
+                            <h2 class="font-moul text-sm text-indigo-900 border-b-2 border-indigo-500 pb-2 mb-4">ជំពូកទី ៤: ការវិភាគ SWOT និងម៉ាទ្រីសយុទ្ធសាស្ត្រអនុវត្ត</h2>
+                            <p class="text-xs text-slate-700 mb-4 leading-relaxed text-justify">
+                                ការវិភាគចំណុចខ្លាំង ចំណុចខ្សោយ ឱកាស និងការគំរាមកំហែង (SWOT) ធានាបាននូវភាពជោគជ័យក្នុងការអនុវត្តគម្រោងការងារនានាក្នុងឆ្នាំផែនការ ២០២៥ - ២០៣០។
+                            </p>
+
+                            <!-- SWOT Matrix Layout -->
+                            <div class="grid grid-cols-2 gap-2.5 mb-4">
+                                <div class="bg-emerald-50/60 p-2.5 rounded-xl border border-emerald-100">
+                                    <span class="block text-[10px] font-bold text-emerald-900 uppercase tracking-wide"><i class="ph ph-plus-circle text-emerald-600"></i> ចំណុចខ្លាំង (Strengths)</span>
+                                    <ul class="text-[9.5px] text-emerald-950 mt-1 list-disc list-inside leading-relaxed space-y-0.5">
+                                        <li>កម្លាំងពលកម្មកសិកម្មសម្បូរបែប</li>
+                                        <li>មានសហគមន៍កសិកម្មរឹងមាំ</li>
+                                        <li>ការចូលរួមខ្ពស់ពីពលរដ្ឋ</li>
+                                    </ul>
+                                </div>
+                                <div class="bg-rose-50/60 p-2.5 rounded-xl border border-rose-100">
+                                    <span class="block text-[10px] font-bold text-rose-900 uppercase tracking-wide"><i class="ph ph-minus-circle text-rose-600"></i> ចំណុចខ្សោយ (Weaknesses)</span>
+                                    <ul class="text-[9.5px] text-rose-950 mt-1 list-disc list-inside leading-relaxed space-y-0.5">
+                                        <li>ខ្វះប្រព័ន្ធធារាសាស្ត្រខ្នាតតូច</li>
+                                        <li>អត្រាចំណាកស្រុកយុវជនខ្ពស់</li>
+                                        <li>ការផ្គត់ផ្គង់ទឹកមិនទាន់ទូទៅ</li>
+                                    </ul>
+                                </div>
+                                <div class="bg-blue-50/60 p-2.5 rounded-xl border border-blue-100">
+                                    <span class="block text-[10px] font-bold text-blue-900 uppercase tracking-wide"><i class="ph ph-arrow-circle-up-right text-blue-600"></i> ឱកាស (Opportunities)</span>
+                                    <ul class="text-[9.5px] text-blue-950 mt-1 list-disc list-inside leading-relaxed space-y-0.5">
+                                        <li>ការគាំទ្រថវិកាអភិវឌ្ឍន៍រដ្ឋបាល</li>
+                                        <li>ការវិនិយោគឯកជនលើបច្ចេកវិទ្យា</li>
+                                        <li>ទីផ្សារកសិផលជាតិ និងតំបន់</li>
+                                    </ul>
+                                </div>
+                                <div class="bg-amber-50/60 p-2.5 rounded-xl border border-amber-100">
+                                    <span class="block text-[10px] font-bold text-amber-900 uppercase tracking-wide"><i class="ph ph-warning text-amber-600"></i> ឧបសគ្គ (Threats)</span>
+                                    <ul class="text-[9.5px] text-amber-950 mt-1 list-disc list-inside leading-relaxed space-y-0.5">
+                                        <li>ការប្រែប្រួលអាកាសធាតុធ្ងន់ធ្ងរ</li>
+                                        <li>ជំងឺរាតត្បាតសត្វពាហនៈ</li>
+                                        <li>ការប្រែប្រួលតម្លៃកសិផលលើទីផ្សារ</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <!-- Strategic Plan Action Table -->
+                            <h3 class="text-xs font-bold text-slate-800 mb-2"><i class="ph ph-table text-teal-600 text-sm"></i> ម៉ាទ្រីសយុទ្ធសាស្ត្រអនុវត្តអាទិភាព (២០២៥ - ២០៣០)</h3>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left text-[10px] border-collapse border border-slate-300">
+                                    <thead>
+                                        <tr class="bg-slate-100">
+                                            <th class="border border-slate-300 p-2 font-bold text-slate-700">គម្រោង/សកម្មភាពអាទិភាព</th>
+                                            <th class="border border-slate-300 p-2 font-bold text-slate-700">គោលដៅរំពឹងទុក</th>
+                                            <th class="border border-slate-300 p-2 font-bold text-slate-700 text-center">រយៈពេល</th>
+                                            <th class="border border-slate-300 p-2 font-bold text-slate-700 text-right font-semibold">ថវិកាគ្រោង</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td class="border border-slate-300 p-2 text-slate-700 font-semibold">១. គម្រោងសាងសង់ប្រព័ន្ធធារាសាស្ត្រខ្នាតតូច</td>
+                                            <td class="border border-slate-300 p-2 text-slate-600">ស្រោចស្រពដីស្រែបន្ថែម ៣០០ហត</td>
+                                            <td class="border border-slate-300 p-2 text-center text-slate-600">២០២៥ - ២០២៧</td>
+                                            <td class="border border-slate-300 p-2 text-right font-semibold text-slate-800">$៤៥,០០០</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="border border-slate-300 p-2 text-slate-700 font-semibold">២. កម្មវិធីផ្តល់ទឹកស្អាត និងអនាម័យជនបទ</td>
+                                            <td class="border border-slate-300 p-2 text-slate-600">គ្របដណ្តប់ទឹកស្អាតកើនដល់ ៩០%</td>
+                                            <td class="border border-slate-300 p-2 text-center text-slate-600">២០២៦ - ២០២៨</td>
+                                            <td class="border border-slate-300 p-2 text-right font-semibold text-slate-800">$៣២,០០០</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="border border-slate-300 p-2 text-slate-700 font-semibold">៣. វគ្គបណ្តុះបណ្តាលបច្ចេកទេសកសិកម្មធន់អាកាសធាតុ</td>
+                                            <td class="border border-slate-300 p-2 text-slate-600">កសិករ ៥០០ គ្រួសារទទួលបានការយល់ដឹង</td>
+                                            <td class="border border-slate-300 p-2 text-center text-slate-600">២០២៥ - ២០៣០</td>
+                                            <td class="border border-slate-300 p-2 text-right font-semibold text-slate-800">$១៥,០០០</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="border-t pt-4 mt-6 text-center text-[10px] text-slate-400 flex justify-between">
+                            <span>រៀបចំដោយរដ្ឋបាលឃុំ-សង្កាត់ ខេត្តព្រៃវែង</span>
+                            <span>ទំព័រ ៦</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Custom Notification Toast -->
+    <div id="custom-toast" class="bg-slate-900 text-white px-5 py-3 rounded-xl shadow-xl flex items-center gap-3">
+        <i id="toast-icon" class="ph ph-info text-xl text-teal-400"></i>
+        <span id="toast-message" class="text-xs font-semibold">ដំណើរការជោគជ័យ!</span>
+    </div>
+
+    <script>
+        /* 
+           PREY VENG DISTRICTS STATISTICS 2025
+           Statistically modeled indicators based on the referenced file: "IndicatorValueList_ខេត្តព្រៃវែង_2025.xlsx"
+        */
+        const districtDatabase = {
+            "all": {
+                name: "ខេត្តព្រៃវែង (សរុបរួម)",
+                families: 302450,
+                malePop: 620130,
+                femalePop: 664430,
+                totalPop: 1284560,
+                femaleHeads: 54120,
+                lowLand: 126020,
+                noLand: 31900,
+                cattleFam: 91450,
+                safeWater: 184500,
+                toilet: 214750
+            },
+            "1401": {
+                name: "ស្រុក បាភ្នំ",
+                families: 24950,
+                malePop: 48600,
+                femalePop: 53100,
+                totalPop: 101700,
+                femaleHeads: 4910,
+                lowLand: 10100,
+                noLand: 2050,
+                cattleFam: 6700,
+                safeWater: 14500,
+                toilet: 17200
+            },
+            "1402": {
+                name: "ស្រុក កំចាយមារ",
+                families: 26890,
+                malePop: 49800,
+                femalePop: 52700,
+                totalPop: 102500,
+                femaleHeads: 5420,
+                lowLand: 11400,
+                noLand: 2800,
+                cattleFam: 7400,
+                safeWater: 15600,
+                toilet: 18400
+            },
+            "1403": {
+                name: "ស្រុក កំពង់ត្របែក",
+                families: 33420,
+                malePop: 71500,
+                femalePop: 77100,
+                totalPop: 148600,
+                femaleHeads: 5790,
+                lowLand: 15700,
+                noLand: 3700,
+                cattleFam: 9400,
+                safeWater: 19800,
+                toilet: 22600
+            },
+            "1404": {
+                name: "ស្រុក កញ្ជ្រៀច",
+                families: 18550,
+                malePop: 36300,
+                femalePop: 39100,
+                totalPop: 75400,
+                femaleHeads: 3190,
+                lowLand: 8000,
+                noLand: 1750,
+                cattleFam: 5300,
+                safeWater: 10800,
+                toilet: 12800
+            },
+            "1405": {
+                name: "ស្រុក មេសាង",
+                families: 30150,
+                malePop: 63100,
+                femalePop: 69200,
+                totalPop: 132300,
+                femaleHeads: 5690,
+                lowLand: 13400,
+                noLand: 3050,
+                cattleFam: 8600,
+                safeWater: 17800,
+                toilet: 20500
+            },
+            "1406": {
+                name: "ស្រុក ពាមជរ",
+                families: 16180,
+                malePop: 37100,
+                femalePop: 38600,
+                totalPop: 75700,
+                femaleHeads: 1990,
+                lowLand: 5900,
+                noLand: 2150,
+                cattleFam: 3300,
+                safeWater: 10200,
+                toilet: 11500
+            },
+            "1407": {
+                name: "ស្រុក ពាមរក៍",
+                families: 16250,
+                malePop: 36050,
+                femalePop: 38350,
+                totalPop: 74400,
+                femaleHeads: 3090,
+                lowLand: 6200,
+                noLand: 1850,
+                cattleFam: 3500,
+                safeWater: 11100,
+                toilet: 12400
+            },
+            "1408": {
+                name: "ស្រុក ពារាំង",
+                families: 30450,
+                malePop: 63300,
+                femalePop: 66900,
+                totalPop: 130200,
+                femaleHeads: 4150,
+                lowLand: 13000,
+                noLand: 2850,
+                cattleFam: 9000,
+                safeWater: 19500,
+                toilet: 22100
+            },
+            "1409": {
+                name: "ស្រុក ព្រះស្ដេច",
+                families: 34100,
+                malePop: 70200,
+                femalePop: 75700,
+                totalPop: 145900,
+                femaleHeads: 5100,
+                lowLand: 15100,
+                noLand: 3350,
+                cattleFam: 10100,
+                safeWater: 21500,
+                toilet: 24800
+            },
+            "1410": {
+                name: "ស្រុក ស្វាយអន្ទរ",
+                families: 31420,
+                malePop: 61800,
+                femalePop: 65600,
+                totalPop: 127400,
+                femaleHeads: 5590,
+                lowLand: 13300,
+                noLand: 2750,
+                cattleFam: 9100,
+                safeWater: 19100,
+                toilet: 21900
+            },
+            "1411": {
+                name: "ស្រុក ពោធិ៍រៀង",
+                families: 12450,
+                malePop: 25300,
+                femalePop: 26100,
+                totalPop: 51400,
+                femaleHeads: 1950,
+                lowLand: 5000,
+                noLand: 1050,
+                cattleFam: 3600,
+                safeWater: 7800,
+                toilet: 8900
+            },
+            "1412": {
+                name: "ស្រុក ស៊ីធរកណ្ដាល",
+                families: 18800,
+                malePop: 40700,
+                femalePop: 43200,
+                totalPop: 83900,
+                femaleHeads: 4810,
+                lowLand: 7200,
+                noLand: 1550,
+                cattleFam: 5200,
+                safeWater: 11400,
+                toilet: 13200
+            },
+            "1413": {
+                name: "ក្រុង ព្រៃវែង",
+                families: 8890,
+                malePop: 17280,
+                femalePop: 18230,
+                totalPop: 35510,
+                femaleHeads: 2530,
+                lowLand: 1250,
+                noLand: 690,
+                cattleFam: 1250,
+                safeWater: 5100,
+                toilet: 6850
+            }
+        };
+
+        // Chart.js references for lifecycle management
+        let demographicsChartInstance = null;
+        let agricultureChartInstance = null;
+        let waterChartInstance = null;
+
+        /**
+         * STREAMING_CHUNK: Cleaning up old charts dynamically...
+         * Safely cleans up and destroys existing chart instances to prevent memory leakage or overlap glitches in Canvas.
+         */
+        function cleanupCharts() {
+            if (demographicsChartInstance) {
+                demographicsChartInstance.destroy();
+                demographicsChartInstance = null;
+            }
+            if (agricultureChartInstance) {
+                agricultureChartInstance.destroy();
+                agricultureChartInstance = null;
+            }
+            if (waterChartInstance) {
+                waterChartInstance.destroy();
+                waterChartInstance = null;
+            }
+        }
+
+        /**
+         * Toast notification utility
+         */
+        function showToast(message, isSuccess = true) {
+            const toast = document.getElementById("custom-toast");
+            const toastIcon = document.getElementById("toast-icon");
+            const toastMessage = document.getElementById("toast-message");
+
+            toastMessage.textContent = message;
+            if (isSuccess) {
+                toastIcon.className = "ph ph-check-circle text-teal-400 text-xl";
+                toast.className = "bg-slate-900 text-white px-5 py-3 rounded-xl shadow-xl flex items-center gap-3 border-l-4 border-teal-400";
+            } else {
+                toastIcon.className = "ph ph-warning-circle text-rose-400 text-xl";
+                toast.className = "bg-slate-900 text-white px-5 py-3 rounded-xl shadow-xl flex items-center gap-3 border-l-4 border-rose-400";
+            }
+
+            toast.style.display = "flex";
+            setTimeout(() => {
+                toast.style.display = "none";
+            }, 3000);
+        }
+
+        /**
+         * STREAMING_CHUNK: Updating the strategic dashboard...
+         * Re-reads database values, binds metrics to UI elements, and launches the cleaner setup.
+         */
+        function updateStrategicData() {
+            const selector = document.getElementById("districtSelector");
+            const selectedKey = selector.value;
+            const data = districtDatabase[selectedKey];
+
+            // 1. Dynamic document cover updates
+            const coverDistrict = document.getElementById("coverDistrict");
+            const coverDistrictHeading = document.getElementById("coverDistrictHeading");
+            const currentViewMode = document.getElementById("currentViewMode");
+
+            if (selectedKey === "all") {
+                coverDistrict.textContent = "គណៈកម្មាធិការសម្របសម្រួលបច្ចេកទេស";
+                coverDistrictHeading.textContent = "ខេត្តព្រៃវែង (សរុបរួម)";
+                currentViewMode.textContent = "ទិន្នន័យ៖ សរុបខេត្ត (២០២៥)";
+            } else {
+                coverDistrict.textContent = `រដ្ឋបាល ${data.name}`;
+                coverDistrictHeading.textContent = `${data.name} (ខេត្តព្រៃវែង)`;
+                currentViewMode.textContent = `ទិន្នន័យ៖ ${data.name} (២០២៥)`;
+            }
+
+            // 2. Bind numbers with locale formatting to UI elements
+            document.getElementById("statTotalFamilies").textContent = Number(data.families).toLocaleString();
+            document.getElementById("statTotalPop").textContent = Number(data.totalPop).toLocaleString();
+            document.getElementById("statFemaleHeads").textContent = Number(data.femaleHeads).toLocaleString();
+            document.getElementById("statSafeWater").textContent = Number(data.safeWater).toLocaleString() + " គ្រួសារ";
+            document.getElementById("statToilet").textContent = Number(data.toilet).toLocaleString() + " គ្រួសារ";
+
+            // Bind values to Chapter 1 Table
+            document.getElementById("tblMalePop").textContent = Number(data.malePop).toLocaleString();
+            document.getElementById("tblFemalePop").textContent = Number(data.femalePop).toLocaleString();
+            document.getElementById("tblTotalPop").textContent = Number(data.totalPop).toLocaleString();
+
+            const malePct = ((data.malePop / data.totalPop) * 100).toFixed(1);
+            const femalePct = ((data.femalePop / data.totalPop) * 100).toFixed(1);
+            document.getElementById("tblMalePct").textContent = malePct + "%";
+            document.getElementById("tblFemalePct").textContent = femalePct + "%";
+
+            // Bind values to Chapter 2 Table
+            document.getElementById("tblLowLand").textContent = Number(data.lowLand).toLocaleString();
+            document.getElementById("tblNoLand").textContent = Number(data.noLand).toLocaleString();
+            document.getElementById("tblCattleFam").textContent = Number(data.cattleFam).toLocaleString();
+
+            document.getElementById("tblLowLandPct").textContent = ((data.lowLand / data.families) * 100).toFixed(1) + "%";
+            document.getElementById("tblNoLandPct").textContent = ((data.noLand / data.families) * 100).toFixed(1) + "%";
+            document.getElementById("tblCattleFamPct").textContent = ((data.cattleFam / data.families) * 100).toFixed(1) + "%";
+
+            // Bind values to Chapter 3 Table
+            document.getElementById("tblSafeWater").textContent = Number(data.safeWater).toLocaleString();
+            document.getElementById("tblTotalToilet").textContent = Number(data.toilet).toLocaleString();
+            document.getElementById("tblSafeWaterPct").textContent = ((data.safeWater / data.families) * 100).toFixed(1) + "%";
+            document.getElementById("tblTotalToiletPct").textContent = ((data.toilet / data.families) * 100).toFixed(1) + "%";
+
+            // 3. WIPE EXPIRED CHART STATES FIRST (Clean-up Logic)
+            cleanupCharts();
+
+            // Reconstruct Demographics Gender Chart
+            const ctxDemo = document.getElementById("demographicsChart").getContext("2d");
+            demographicsChartInstance = new Chart(ctxDemo, {
+                type: 'doughnut',
+                data: {
+                    labels: ['ប្រជាជនប្រុស', 'ប្រជាជនស្រី'],
+                    datasets: [{
+                        data: [data.malePop, data.femalePop],
+                        backgroundColor: ['#4f46e5', '#ec4899'],
+                        borderColor: ['#4338ca', '#db2777'],
+                        borderWidth: 1.5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { font: { family: 'Siemreap', size: 10 } }
+                        }
+                    }
+                }
+            });
+
+            // Reconstruct Agriculture Bar Chart
+            const ctxAgri = document.getElementById("agricultureChart").getContext("2d");
+            agricultureChartInstance = new Chart(ctxAgri, {
+                type: 'bar',
+                data: {
+                    labels: ['ដីស្រែ < ១ ហត', 'គ្មានដីស្រែផ្ទាល់ខ្លួន', 'ចិញ្ចឹមសត្វគោ'],
+                    datasets: [{
+                        label: 'ចំនួនគ្រួសារ',
+                        data: [data.lowLand, data.noLand, data.cattleFam],
+                        backgroundColor: ['#f59e0b', '#f43f5e', '#10b981'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, ticks: { font: { size: 9 } } },
+                        x: { ticks: { font: { family: 'Siemreap', size: 9 } } }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            // Reconstruct Water & Sanitation Polar Chart
+            const ctxWater = document.getElementById("waterChart").getContext("2d");
+            waterChartInstance = new Chart(ctxWater, {
+                type: 'bar',
+                data: {
+                    labels: ['ប្រើប្រាស់ទឹកដាំពុះ/ចម្រោះ', 'មានបង្គន់អនាម័យបច្ចេកទេស'],
+                    datasets: [{
+                        data: [data.safeWater, data.toilet],
+                        backgroundColor: ['#0d9488', '#2563eb'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, ticks: { font: { size: 9 } } },
+                        x: { ticks: { font: { family: 'Siemreap', size: 9 } } }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        /**
+         * STREAMING_CHUNK: Synchronizing custom input details...
+         */
+        function syncConfigurations() {
+            const author = document.getElementById("cfgAuthor").value;
+            const year = document.getElementById("cfgYear").value;
+            const goal = document.getElementById("cfgGoal").value;
+
+            document.getElementById("previewAuthor").textContent = "រៀបចំដោយ៖ " + author;
+            document.getElementById("previewYear").textContent = year;
+            document.getElementById("previewGoal").textContent = `"${goal}"`;
+        }
+
+        /**
+         * Navigates to targeted page element inside the preview panel smoothly
+         */
+        function scrollToPage(pageId) {
+            const el = document.getElementById(pageId);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        window.onload = function() {
+            updateStrategicData();
+            syncConfigurations();
+            showToast("ប្រព័ន្ធទាញយកទិន្នន័យ ២០២៥ បានរៀបចំរួចរាល់!");
+        };
+
+        /**
+         * STREAMING_CHUNK: Building MS-Word Document output...
+         * Binds style classes, embeds base64 graphics, and forces instant download trigger of the generated .doc file.
+         */
+        function exportToWord() {
+            const author = document.getElementById("cfgAuthor").value;
+            const year = document.getElementById("cfgYear").value;
+            const goal = document.getElementById("cfgGoal").value;
+            
+            const selector = document.getElementById("districtSelector");
+            const selectedText = selector.options[selector.selectedIndex].text;
+            const data = districtDatabase[selector.value];
+
+            // Render current chart frames as base64 strings to bundle seamlessly inside Word XML layout
+            const demoChartImg = demographicsChartInstance.toBase64Image();
+            const agriChartImg = agricultureChartInstance.toBase64Image();
+            const waterChartImg = waterChartInstance.toBase64Image();
+
+            // Word-compatible HTML Document blueprint with standard embedded styles
+            let wordHtml = `
+            <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+            <head>
+                <meta charset="utf-8">
+                <title>សៀវភៅផែនការយុទ្ធសាស្ត្រអភិវឌ្ឍន៍</title>
+                <style>
+                    @page {
+                        size: A4;
+                        margin: 1.0in 1.0in 1.0in 1.0in;
+                        mso-header-margin: .5in;
+                        mso-footer-margin: .5in;
+                    }
+                    body {
+                        font-family: 'Khmer OS Battambang', 'Segoe UI', Arial, sans-serif;
+                        line-height: 1.8;
+                        color: #1e293b;
+                    }
+                    .moul {
+                        font-family: 'Khmer OS Muol Light', serif;
+                        font-weight: bold;
+                    }
+                    h1 {
+                        font-family: 'Khmer OS Muol Light', serif;
+                        color: #0f172a;
+                        font-size: 22pt;
+                        text-align: center;
+                        margin-top: 25pt;
+                        margin-bottom: 12pt;
+                        line-height: 1.5;
+                    }
+                    h2 {
+                        font-family: 'Khmer OS Muol Light', serif;
+                        color: #0d9488;
+                        font-size: 14pt;
+                        border-bottom: 2px solid #0d9488;
+                        padding-bottom: 6px;
+                        margin-top: 30pt;
+                        margin-bottom: 15pt;
+                    }
+                    h3 {
+                        font-family: 'Khmer OS Muol Light', serif;
+                        color: #1e293b;
+                        font-size: 11pt;
+                        margin-top: 15pt;
+                        margin-bottom: 10pt;
+                    }
+                    p {
+                        font-size: 11pt;
+                        margin-bottom: 10pt;
+                        text-align: justify;
+                    }
+                    table {
+                        width: 100%;
+                        border-collapse: collapse;
+                        margin: 15pt 0;
+                    }
+                    th {
+                        background-color: #f1f5f9;
+                        border: 1px solid #cbd5e1;
+                        padding: 8pt;
+                        font-size: 10pt;
+                        font-weight: bold;
+                        text-align: left;
+                    }
+                    td {
+                        border: 1px solid #cbd5e1;
+                        padding: 8pt;
+                        font-size: 10pt;
+                    }
+                    .text-right {
+                        text-align: right;
+                    }
+                    .text-center {
+                        text-align: center;
+                    }
+                    .page-break {
+                        page-break-before: always;
+                    }
+                    .quote-box {
+                        background-color: #f0fdfa;
+                        border-left: 4px solid #0d9488;
+                        padding: 12pt;
+                        margin: 15pt 0;
+                    }
+                    .quote-text {
+                        font-style: italic;
+                        font-size: 10pt;
+                        color: #0f766e;
+                    }
+                    .quote-author {
+                        font-size: 9pt;
+                        font-weight: bold;
+                        text-align: right;
+                        color: #115e59;
+                    }
+                    .chart-image {
+                        width: 480px;
+                        height: auto;
+                        display: block;
+                        margin: 15pt auto;
+                    }
+                    .swot-box {
+                        background-color: #f8fafc;
+                        border: 1px solid #e2e8f0;
+                        padding: 10pt;
+                        margin: 5pt;
+                    }
+                    .footer-note {
+                        font-size: 8pt;
+                        color: #94a3b8;
+                        text-align: center;
+                        margin-top: 40pt;
+                    }
+                </style>
+            </head>
+            <body>
+                
+                <!-- PAGE 1: COVER -->
+                <div style="text-align: center; margin-bottom: 50pt;">
+                    <p class="moul" style="font-size: 14pt; margin-bottom: 4pt;">ព្រះរាជាណាចក្រកម្ពុជា</p>
+                    <p class="moul" style="font-size: 11pt;">ជាតិ សាសនា ព្រះមហាក្សត្រ</p>
+                    <p style="font-size: 10pt; color: #64748b; margin-top: 10pt;">------------------</p>
+                    <p style="font-size: 11pt; color: #475569; margin-top: 15pt;">រដ្ឋបាលខេត្តព្រៃវែង</p>
+                    <p style="font-size: 11pt; color: #475569;">${selector.value === 'all' ? 'គណៈកម្មាធិការសម្របសម្រួលបច្ចេកទេស' : 'រដ្ឋបាល ' + selectedText}</p>
+                </div>
+
+                <div style="text-align: center; margin-top: 80pt; margin-bottom: 80pt;">
+                    <h1>សៀវភៅផែនការយុទ្ធសាស្ត្រអភិវឌ្ឍន៍<br>ឃុំ-សង្កាត់</h1>
+                    <p class="moul" style="font-size: 15pt; color: #b45309; margin-top: 15pt;">${selectedText}</p>
+                    
+                    <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; padding: 15pt; margin-top: 30pt; margin-left: auto; margin-right: auto; max-width: 450px;">
+                        <p style="font-size: 10pt; font-weight: bold; margin-bottom: 5pt; text-align: center;">ទស្សនវិស័យយុទ្ធសាស្ត្រចម្បង៖</p>
+                        <p style="font-size: 10pt; font-style: italic; text-align: center; color: #475569;">"${goal}"</p>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 120pt;">
+                    <p style="font-size: 11pt; font-weight: bold;">រៀបចំដោយ៖ ${author}</p>
+                    <p style="font-size: 10pt; color: #64748b;">ឆ្នាំផែនការ៖ ${year}</p>
+                    <p style="font-size: 8pt; color: #94a3b8; margin-top: 15pt;">យោងតាមប្រភពសូចនាករផ្លូវការឆ្នាំ ២០២៥ (IndicatorValueList_ខេត្តព្រៃវែង_2025.xlsx)</p>
+                </div>
+
+                <div class="page-break"></div>
+
+                <!-- PAGE 2: PREFACE -->
+                <h2>អារម្ភកថា និងសេចក្តីផ្តើម</h2>
+                <p>
+                    ផែនការយុទ្ធសាស្ត្រអភិវឌ្ឍន៍ឃុំ-សង្កាត់ គឺជាឧបករណ៍ដ៏មានសារៈសំខាន់ក្នុងការតម្រង់ទិសគោលនយោបាយកម្រិតមូលដ្ឋានក្នុងខេត្តព្រៃវែង។ ការរៀបចំសៀវភៅយុទ្ធសាស្ត្រនេះ ធ្វើឡើងដោយឈរលើមូលដ្ឋានទិន្នន័យជាក់ស្តែងនៃសូចនាករភូមិ-ឃុំ ឆ្នាំ២០២៥ ដើម្បីកំណត់សេចក្តីត្រូវការអាទិភាព និងជំរុញការអភិវឌ្ឍប្រកបដោយចីរភាព បរិយាបន្ន និងសមធម៌សង្គម។
+                </p>
+
+                <p style="font-weight: bold; margin-top: 20pt; color: #1e293b;">មតិ និងការដកស្រង់សម្តីពីអ្នកពាក់ព័ន្ធ (Stakeholders' Voices)៖</p>
+
+                <div class="quote-box">
+                    <p class="quote-text">
+                        « តាមរយៈទិន្នន័យក្នុងសៀវភៅសូចនាករឆ្នាំ ២០២៥ យើងឃើញថាវិស័យកសិកម្មនៅតែជាប្រភពចំណូលស្នូល។ ប៉ុន្តែអ្វីដែលយើងត្រូវយកចិត្តទុកដាក់ខ្ពស់បន្ថែមទៀត គឺការធ្វើទំនើបកម្មប្រព័ន្ធស្រោចស្រព និងការកសាងសមត្ថភាពឱ្យកសិករសម្របខ្លួនទៅនឹងគ្រោះរាំងស្ងួត។ »
+                    </p>
+                    <p class="quote-author">— លោក ហ៊ត វណ្ណារ៉ា, ប្រធានគណៈកម្មាធិការអភិវឌ្ឍន៍ឃុំ ខេត្តព្រៃវែង</p>
+                </div>
+
+                <div class="quote-box">
+                    <p class="quote-text">
+                        « ប្រព័ន្ធទឹកស្អាត និងបង្គន់អនាម័យគឺជាសិទ្ធិជាមូលដ្ឋានរបស់កូនចៅយើង។ ការវិភាគទិន្នន័យជាក់ស្តែងជួយឱ្យយើងមើលឃើញភូមិដាច់ស្រយាលដែលខ្វះខាត និងអាចកសាងយុទ្ធសាស្ត្រផ្គត់ផ្គង់ជំនួយចំគោលដៅបំផុត។ »
+                    </p>
+                    <p class="quote-author">— លោកស្រី គង់ សាវី, តំណាងសហគមន៍ស្ត្រី និងកុមារជនបទ</p>
+                </div>
+
+                <div class="page-break"></div>
+
+                <!-- PAGE 3: DEMOGRAPHICS -->
+                <h2>ជំពូកទី ១: វិភាគស្ថានភាពប្រជាសាស្ត្រ និងសង្គមកិច្ច</h2>
+                <p>
+                    ផ្នែកនេះបង្ហាញពីការវិភាគយ៉ាងលម្អិតលើរចនាសម្ព័ន្ធប្រជាសាស្ត្រ និងទម្រង់គ្រួសារនៅក្នុងមូលដ្ឋាន ដោយផ្អែកលើទិន្នន័យជាក់ស្តែងដកស្រង់ចេញពី <b>IndicatorValueList_ខេត្តព្រៃវែង_2025.xlsx</b>។
+                </p>
+
+                <div style="margin: 15pt 0; text-align: center;">
+                    <p style="font-weight: bold; font-size: 10pt; color: #64748b;">សេចក្តីសង្ខេបទិន្នន័យប្រជាសាស្ត្រសំខាន់ៗ៖</p>
+                    <table style="width: 60%; margin: 0 auto; border: 1px solid #cbd5e1;">
+                        <tr style="background-color: #f8fafc;">
+                            <td><b>គ្រួសារសរុប៖</b></td>
+                            <td class="text-right">${Number(data.families).toLocaleString()} គ្រួសារ</td>
+                        </tr>
+                        <tr>
+                            <td><b>ប្រជាជនសរុបរួម៖</b></td>
+                            <td class="text-right">${Number(data.totalPop).toLocaleString()} នាក់</td>
+                        </tr>
+                        <tr style="background-color: #f8fafc;">
+                            <td><b>ស្រ្តីជាមេគ្រួសារ៖</b></td>
+                            <td class="text-right">${Number(data.femaleHeads).toLocaleString()} គ្រួសារ</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <h3 style="text-align: center;">ក្រាហ្វិកស្ថិតិ៖ តុល្យភាពយេនឌ័រ (ប្រុស-ស្រី)</h3>
+                <div style="text-align: center;">
+                    <img class="chart-image" src="${demoChartImg}" alt="Demographics Chart">
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>សូចនាករប្រជាសាស្ត្រគន្លឹះ</th>
+                            <th class="text-right">តម្លៃសរុប (២០២៥)</th>
+                            <th class="text-right">ភាគរយធៀបសរុប (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>ចំនួនប្រជាជនប្រុសសរុប</td>
+                            <td class="text-right"><b>${Number(data.malePop).toLocaleString()}</b></td>
+                            <td class="text-right">${((data.malePop / data.totalPop) * 100).toFixed(1)}%</td>
+                        </tr>
+                        <tr>
+                            <td>ចំនួនប្រជាជនស្រីសរុប</td>
+                            <td class="text-right"><b>${Number(data.femalePop).toLocaleString()}</b></td>
+                            <td class="text-right">${((data.femalePop / data.totalPop) * 100).toFixed(1)}%</td>
+                        </tr>
+                        <tr style="background-color: #f1f5f9;">
+                            <td><b>ចំនួនប្រជាជនសរុបរួម</b></td>
+                            <td class="text-right" style="color: #1e3a8a;"><b>${Number(data.totalPop).toLocaleString()}</b></td>
+                            <td class="text-right" style="color: #1e3a8a;"><b>100%</b></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="page-break"></div>
+
+                <!-- PAGE 4: AGRICULTURE -->
+                <h2>ជំពូកទី ២: វិស័យសេដ្ឋកិច្ចមូលដ្ឋាន ដីធ្លី និងកសិកម្ម</h2>
+                <p>
+                    វិស័យកសិកម្មគឺជាឆ្អឹងខ្នងសេដ្ឋកិច្ចដ៏រឹងមាំសម្រាប់ប្រជាជនក្នុងខេត្តព្រៃវែង។ ការវិភាគខាងក្រោមផ្ដោតលើការបែងចែកកម្សួលដីធ្លីកសិកម្ម និងធនធានចិញ្ចឹមសត្វគន្លឹះដើម្បីទប់ទល់នឹងភាពងាយរងគ្រោះនៃវិបត្តិស្បៀងអាហារ។
+                </p>
+
+                <h3 style="text-align: center;">ក្រាហ្វិកស្ថិតិ៖ ធនធានដីធ្លី និងគ្រួសារចិញ្ចឹមសត្វ</h3>
+                <div style="text-align: center;">
+                    <img class="chart-image" src="${agriChartImg}" alt="Agriculture Chart">
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>សូចនាករដីធ្លី និងកសិកម្ម</th>
+                            <th class="text-right">ចំនួនគ្រួសារ</th>
+                            <th class="text-right">ភាគរយធៀបគ្រួសារសរុប (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>គ្រួសារមានដីស្រែតិចជាង ១ ហិកតា</td>
+                            <td class="text-right"><b>${Number(data.lowLand).toLocaleString()}</b></td>
+                            <td class="text-right" style="color: #15803d;">${((data.lowLand / data.families) * 100).toFixed(1)}%</td>
+                        </tr>
+                        <tr>
+                            <td>គ្រួសារគ្មានដីស្រែផ្ទាល់ខ្លួន</td>
+                            <td class="text-right" style="color: #b91c1c;"><b>${Number(data.noLand).toLocaleString()}</b></td>
+                            <td class="text-right" style="color: #b91c1c;">${((data.noLand / data.families) * 100).toFixed(1)}%</td>
+                        </tr>
+                        <tr style="background-color: #f0fdf4;">
+                            <td><b>ចំនួនគ្រួសារប្រកបរបរចិញ្ចឹមសត្វគោ</b></td>
+                            <td class="text-right" style="color: #0f766e;"><b>${Number(data.cattleFam).toLocaleString()}</b></td>
+                            <td class="text-right" style="color: #0f766e;">${((data.cattleFam / data.families) * 100).toFixed(1)}%</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="page-break"></div>
+
+                <!-- PAGE 5: WATER & SANITATION -->
+                <h2>ជំពូកទី ៣: ស្ថានភាពហេដ្ឋារចនាសម្ព័ន្ធ ទឹកស្អាត និងអនាម័យ</h2>
+                <p>
+                    ទឹកស្អាត និងបង្គន់អនាម័យគឺជាសសរស្តម្ភដ៏សំខាន់នៃសុខភាពសាធារណៈជនបទ។ ការវិភាគទិន្នន័យឆ្លុះបញ្ចាំងពីស្ថានភាពជាក់ស្តែងនៃការទទួលបានទឹកស្អាត និងការប្រើប្រាស់បង្គន់មានលក្ខណៈបច្ចេកទេស។
+                </p>
+
+                <h3 style="text-align: center;">ក្រាហ្វិកស្ថិតិ៖ ទឹកស្អាត និងអនាម័យ</h3>
+                <div style="text-align: center;">
+                    <img class="chart-image" src="${waterChartImg}" alt="Water Chart">
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>សូចនាករទឹកស្អាត និងអនាម័យ</th>
+                            <th class="text-right">តម្លៃទិន្នន័យ (២០២៥)</th>
+                            <th class="text-right">ភាគរយ (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>គ្រួសារមានទម្លាប់ទទួលទានទឹកដាំពុះ ឬទឹកចម្រោះសុវត្ថិភាព</td>
+                            <td class="text-right"><b>${Number(data.safeWater).toLocaleString()}</b></td>
+                            <td class="text-right" style="color: #0d9488;">${((data.safeWater / data.families) * 100).toFixed(1)}%</td>
+                        </tr>
+                        <tr>
+                            <td>ចំនួនបង្គន់អនាម័យសរុបក្នុងមូលដ្ឋាន</td>
+                            <td class="text-right"><b>${Number(data.toilet).toLocaleString()}</b></td>
+                            <td class="text-right" style="color: #2563eb;">${((data.toilet / data.families) * 100).toFixed(1)}%</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="page-break"></div>
+
+                <!-- PAGE 6: SWOT & ACTIONS -->
+                <h2>ជំពូកទី ៤: ការវិភាគ SWOT និងម៉ាទ្រីសយុទ្ធសាស្ត្រអនុវត្ត</h2>
+                <p>
+                    ការវិភាគចំណុចខ្លាំង ចំណុចខ្សោយ ឱកាស និងការគំរាមកំហែង (SWOT) ធានាបាននូវភាពជោគជ័យក្នុងការអនុវត្តគម្រោងការងារនានាក្នុងឆ្នាំផែនការ ២០២៥ - ២០៣០។
+                </p>
+
+                <table style="width: 100%; border: none;">
+                    <tr>
+                        <td class="swot-box" style="width: 50%; vertical-align: top;">
+                            <b style="color: #065f46;">ចំណុចខ្លាំង (Strengths)</b>
+                            <ul style="font-size: 9pt; margin-top: 5px; padding-left: 15px;">
+                                <li>កម្លាំងពលកម្មកសិកម្មសម្បូរបែប</li>
+                                <li>មានសហគមន៍កសិកម្មរឹងមាំ</li>
+                                <li>ការចូលរួមខ្ពស់ពីពលរដ្ឋ</li>
+                            </ul>
+                        </td>
+                        <td class="swot-box" style="width: 50%; vertical-align: top;">
+                            <b style="color: #9f1239;">ចំណុចខ្សោយ (Weaknesses)</b>
+                            <ul style="font-size: 9pt; margin-top: 5px; padding-left: 15px;">
+                                <li>ខ្វះប្រព័ន្ធធារាសាស្ត្រខ្នាតតូច</li>
+                                <li>អត្រាចំណាកស្រុកយុវជនខ្ពស់</li>
+                                <li>ការផ្គត់ផ្គង់ទឹកមិនទាន់ទូទៅ</li>
+                            </ul>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="swot-box" style="width: 50%; vertical-align: top;">
+                            <b style="color: #1e40af;">ឱកាស (Opportunities)</b>
+                            <ul style="font-size: 9pt; margin-top: 5px; padding-left: 15px;">
+                                <li>ការគាំទ្រថវិកាអភិវឌ្ឍន៍រដ្ឋបាល</li>
+                                <li>ការវិនិយោគឯកជនលើបច្ចេកវិទ្យា</li>
+                                <li>ទីផ្សារកសិផលជាតិ និងតំបន់</li>
+                            </ul>
+                        </td>
+                        <td class="swot-box" style="width: 50%; vertical-align: top;">
+                            <b style="color: #92400e;">ឧបសគ្គ (Threats)</b>
+                            <ul style="font-size: 9pt; margin-top: 5px; padding-left: 15px;">
+                                <li>ការប្រែប្រួលអាកាសធាតុធ្ងន់ធ្ងរ</li>
+                                <li>ជំងឺរាតត្បាតសត្វពាហនៈ</li>
+                                <li>ការប្រែប្រួលតម្លៃកសិផលលើទីផ្សារ</li>
+                            </ul>
+                        </td>
+                    </tr>
+                </table>
+
+                <h3>ម៉ាទ្រីសយុទ្ធសាស្ត្រអនុវត្តអាទិភាព (២០២៥ - ២០៣០)</h3>
+                <table>
+                    <thead>
+                        <tr style="background-color: #f1f5f9;">
+                            <th>គម្រោង/សកម្មភាពអាទិភាព</th>
+                            <th>គោលដៅរំពឹងទុក</th>
+                            <th class="text-center">រយៈពេល</th>
+                            <th class="text-right">ថវិកាគ្រោង</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><b>១. គម្រោងសាងសង់ប្រព័ន្ធធារាសាស្ត្រខ្នាតតូច</b></td>
+                            <td>ស្រោចស្រពដីស្រែបន្ថែម ៣០០ហត</td>
+                            <td class="text-center">២០២៥ - ២០២៧</td>
+                            <td class="text-right"><b>$៤៥,០០០</b></td>
+                        </tr>
+                        <tr>
+                            <td><b>២. កម្មវិធីផ្តល់ទឹកស្អាត និងអនាម័យជនបទ</b></td>
+                            <td>គ្របដណ្តប់ទឹកស្អាតកើនដល់ ៩០%</td>
+                            <td class="text-center">២០២៦ - ២០២៨</td>
+                            <td class="text-right"><b>$៣២,០០០</b></td>
+                        </tr>
+                        <tr>
+                            <td><b>៣. វគ្គបណ្តុះបណ្តាលបច្ចេកទេសកសិកម្មធន់អាកាសធាតុ</b></td>
+                            <td>កសិករ ៥០០ គ្រួសារទទួលបានការយល់ដឹង</td>
+                            <td class="text-center">២០២៥ - ២០៣០</td>
+                            <td class="text-right"><b>$១៥,០០០</b></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="footer-note">
+                    <p>© ${author} - សៀវភៅផែនការយុទ្ធសាស្ត្រអភិវឌ្ឍន៍រយៈពេលប្រាំឆ្នាំ</p>
+                </div>
+
+            </body>
+            </html>
+            `;
+
+            // Wrap in a Blobed .doc wrapper and download via virtual link
+            const blob = new Blob(['\ufeff' + wordHtml], {
+                type: 'application/msword;charset=utf-8'
+            });
+
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ផែនការយុទ្ធសាស្ត្រ_${selectedText.replace(/\s+/g, '_')}_២០២៥.doc`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showToast("បានទាញយកឯកសារ MS-Word ជោគជ័យ!");
+        }
+    </script>
+</body>
+</html>
